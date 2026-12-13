@@ -1,5 +1,9 @@
 # Spécifications fonctionnelles : Parchemin de quête (Le Serpentaire)
 
+## 0. Contexte
+
+Le Serpentaire est un "roman dont vous êtes le héros". Le livre dispose d'une fiche décrivant l'état actuel de mon personnage appelé "Parchemin de quête". Afin de faciliter le maintien de ce parchemin et ne pas écrire sur le livre, je souhaite dématérialiser ce parchemin et utiliser mon smartphone comme support de mise à jour.
+
 ## 1. Périmètre
 
 - **Support :** application web pour smartphone, en mode portrait, utilisable à une main, hors ligne et installable sur l'écran d'accueil.
