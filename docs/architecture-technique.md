@@ -34,19 +34,19 @@ Le cœur métier est un **domaine TypeScript pur**, testé en TDD, sans dépenda
 
 ## 3. Stack et outillage
 
-| Élément | Choix |
-| --- | --- |
-| Framework UI | Svelte 5 (runes) |
-| Langage | TypeScript strict |
-| Build | Vite |
-| PWA | `vite-plugin-pwa` + Workbox |
-| Tests unitaires | Vitest |
-| Tests de composants | `@testing-library/svelte` + jsdom |
-| Tests de bout en bout | Playwright (Chromium + WebKit) |
-| Qualité | ESLint (+ `eslint-plugin-svelte`, `eslint-config-prettier`) + Prettier (+ `prettier-plugin-svelte`), husky + lint-staged (hook precommit) |
-| Gestionnaire de paquets | npm, lockfile commité |
-| Runtime CI | Node.js 22 LTS |
-| Hébergement | GitHub Pages via GitHub Actions |
+| Élément                 | Choix                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework UI            | Svelte 5 (runes)                                                                                                                          |
+| Langage                 | TypeScript strict                                                                                                                         |
+| Build                   | Vite                                                                                                                                      |
+| PWA                     | `vite-plugin-pwa` + Workbox                                                                                                               |
+| Tests unitaires         | Vitest                                                                                                                                    |
+| Tests de composants     | `@testing-library/svelte` + jsdom                                                                                                         |
+| Tests de bout en bout   | Playwright (Chromium + WebKit)                                                                                                            |
+| Qualité                 | ESLint (+ `eslint-plugin-svelte`, `eslint-config-prettier`) + Prettier (+ `prettier-plugin-svelte`), husky + lint-staged (hook precommit) |
+| Gestionnaire de paquets | npm, lockfile commité                                                                                                                     |
+| Runtime CI              | Node.js 22 LTS                                                                                                                            |
+| Hébergement             | GitHub Pages via GitHub Actions                                                                                                           |
 
 ## 4. Vue d'ensemble
 
@@ -123,12 +123,7 @@ Responsabilités :
 ```ts
 type CapacityKey = "habilete" | "force" | "discretion";
 type TalentKey =
-  | "savoir"
-  | "equitation"
-  | "tir"
-  | "crochetage"
-  | "melee"
-  | "manipulation";
+  "savoir" | "equitation" | "tir" | "crochetage" | "melee" | "manipulation";
 
 interface Capacite {
   initial: number;
@@ -180,23 +175,23 @@ interface ParchmentData {
 
 ### 6.2 Constantes
 
-| Constante | Valeur |
-| --- | --- |
-| `VIGUEUR_INITIALE` | 15 |
-| `XP_MAX` | 20 |
-| `XP_COUT_AMELIORATION` | 20 |
-| `BOURSE_MIN` / `BOURSE_MAX` | 0 / 100 |
-| `POIGNARDS_MAX` | 6 |
-| `CARREAUX_MAX` | 12 |
-| `BESACE_MAX` | 10 |
-| `HERBES_MAX` | 10 |
-| `FIOLES_MAX` | 6 |
-| `NOTES_MAX` | 10 |
-| `TALENT_MAX` | 10 |
-| `NOTE_TITRE_MAX` | 60 |
-| `NOTE_CONTENU_MAX` | 255 |
-| `NOM_ELEMENT_MAX` | 80 |
-| `IMPORT_MAX_BYTES` | 1 048 576 (1 Mo) |
+| Constante                   | Valeur           |
+| --------------------------- | ---------------- |
+| `VIGUEUR_INITIALE`          | 15               |
+| `XP_MAX`                    | 20               |
+| `XP_COUT_AMELIORATION`      | 20               |
+| `BOURSE_MIN` / `BOURSE_MAX` | 0 / 100          |
+| `POIGNARDS_MAX`             | 6                |
+| `CARREAUX_MAX`              | 12               |
+| `BESACE_MAX`                | 10               |
+| `HERBES_MAX`                | 10               |
+| `FIOLES_MAX`                | 6                |
+| `NOTES_MAX`                 | 10               |
+| `TALENT_MAX`                | 10               |
+| `NOTE_TITRE_MAX`            | 60               |
+| `NOTE_CONTENU_MAX`          | 255              |
+| `NOM_ELEMENT_MAX`           | 80               |
+| `IMPORT_MAX_BYTES`          | 1 048 576 (1 Mo) |
 
 La Vigueur initiale n'est pas stockée : elle est dérivée de la constante `VIGUEUR_INITIALE`. Cela évite qu'un import puisse fournir une valeur invalide.
 
@@ -306,50 +301,48 @@ type AppError = {
   details?: string[];
 };
 
-type Result<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: AppError };
+type Result<T> = { ok: true; value: T } | { ok: false; error: AppError };
 ```
 
 Les règles métier ne lèvent pas d'exception. Les exceptions sont réservées aux erreurs de programmation. Les erreurs de stockage et de parsing sont converties en `AppError`.
 
 ### 7.2 Commandes principales
 
-| Commande | Effet |
-| --- | --- |
-| `createParchment(input)` | Valide les totaux 5 et 12 et les bornes, puis crée l'état initial. |
-| `adjustExperience(state, ±1)` | Borne 0..20 ; refus aux bornes. |
-| `improveCapacity(state, key)` | Exige 20 XP, remet XP à 0, ajoute 1 au point initial choisi. |
-| `adjustDestin(state, ±1)` | Borne à 0 ; pas de plafond. |
-| `adjustTalent(state, key, ±1)` | Borne 0..10 ; refus aux bornes. |
-| `adjustCapacityModifier(state, key, ±1)` | Refuse si le point réel devient négatif. |
-| `adjustVigueurModifier(state, ±1)` | Borne à -15 ; écrête `vigueur.actuelle` au nouveau maximum. |
-| `adjustVigueurActuelle(state, ±1)` | Borne 0..max ; refus aux bornes ; l'UI désactive − à 0 et + au maximum. |
-| `adjustBourse(state, delta)` | `delta ∈ {-10, -1, +1, +10}` ; écrête dans 0..100. |
-| `adjustEquipment(state, key, ±1)` | Poignards 0..6, carreaux 0..12 ; refus aux bornes. |
-| `addItem(state, liste, nom, id)` | Valide le nom et le plafond ; reçoit l'UUID généré par le store. |
-| `removeItem(state, liste, id)` | Retire l'élément ciblé. |
-| `addHerbe(state, nom, id)`, `addFiole(state, nom, id)` | Variantes pour l'alchimie ; reçoivent l'UUID généré par le store. |
-| `addNote(state, titre, contenu, id)` | Valide les longueurs et le plafond de 10 notes ; reçoit l'UUID généré par le store. |
-| `updateNote(state, id, patch)` | Met à jour le titre et/ou le contenu ; valide les longueurs. |
-| `removeNote(state, id)` | Retire la note. |
-| `moveNote(state, id, ±1)` | Réordonne la note dans le tableau. |
-| `exportParchment(state, clock)` | Produit l'enveloppe d'export avec la date fournie. |
-| `importParchment(json)` | Vérifie `IMPORT_MAX_BYTES`, l'enveloppe et les données, puis retourne le nouveau parchemin. |
-| `validateParchmentData(data)` | Vérifie tous les invariants des données. |
-| `validateStoredDocument(doc)` | Vérifie `schemaVersion === 1` et les données du document stocké. |
-| `validateExportEnvelope(envelope)` | Vérifie `app`, `schemaVersion`, `exportedAt` et les données. |
+| Commande                                               | Effet                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `createParchment(input)`                               | Valide les totaux 5 et 12 et les bornes, puis crée l'état initial.                          |
+| `adjustExperience(state, ±1)`                          | Borne 0..20 ; refus aux bornes.                                                             |
+| `improveCapacity(state, key)`                          | Exige 20 XP, remet XP à 0, ajoute 1 au point initial choisi.                                |
+| `adjustDestin(state, ±1)`                              | Borne à 0 ; pas de plafond.                                                                 |
+| `adjustTalent(state, key, ±1)`                         | Borne 0..10 ; refus aux bornes.                                                             |
+| `adjustCapacityModifier(state, key, ±1)`               | Refuse si le point réel devient négatif.                                                    |
+| `adjustVigueurModifier(state, ±1)`                     | Borne à -15 ; écrête `vigueur.actuelle` au nouveau maximum.                                 |
+| `adjustVigueurActuelle(state, ±1)`                     | Borne 0..max ; refus aux bornes ; l'UI désactive − à 0 et + au maximum.                     |
+| `adjustBourse(state, delta)`                           | `delta ∈ {-10, -1, +1, +10}` ; écrête dans 0..100.                                          |
+| `adjustEquipment(state, key, ±1)`                      | Poignards 0..6, carreaux 0..12 ; refus aux bornes.                                          |
+| `addItem(state, liste, nom, id)`                       | Valide le nom et le plafond ; reçoit l'UUID généré par le store.                            |
+| `removeItem(state, liste, id)`                         | Retire l'élément ciblé.                                                                     |
+| `addHerbe(state, nom, id)`, `addFiole(state, nom, id)` | Variantes pour l'alchimie ; reçoivent l'UUID généré par le store.                           |
+| `addNote(state, titre, contenu, id)`                   | Valide les longueurs et le plafond de 10 notes ; reçoit l'UUID généré par le store.         |
+| `updateNote(state, id, patch)`                         | Met à jour le titre et/ou le contenu ; valide les longueurs.                                |
+| `removeNote(state, id)`                                | Retire la note.                                                                             |
+| `moveNote(state, id, ±1)`                              | Réordonne la note dans le tableau.                                                          |
+| `exportParchment(state, clock)`                        | Produit l'enveloppe d'export avec la date fournie.                                          |
+| `importParchment(json)`                                | Vérifie `IMPORT_MAX_BYTES`, l'enveloppe et les données, puis retourne le nouveau parchemin. |
+| `validateParchmentData(data)`                          | Vérifie tous les invariants des données.                                                    |
+| `validateStoredDocument(doc)`                          | Vérifie `schemaVersion === 1` et les données du document stocké.                            |
+| `validateExportEnvelope(envelope)`                     | Vérifie `app`, `schemaVersion`, `exportedAt` et les données.                                |
 
 Les commandes qui créent un élément (`addItem`, `addHerbe`, `addFiole`, `addNote`) reçoivent l'identifiant en paramètre : le domaine reste sans effet de bord et le store génère l'UUID via `FakeIdGenerator` ou `crypto.randomUUID()` selon l'environnement.
 
 Sélecteurs purs destinés à l'UI, qui ne remplacent jamais la validation des commandes :
 
-| Sélecteur | Effet |
-| --- | --- |
-| `vigueurMax(state)` | Retourne `15 + vigueur.modificateur`. |
-| `isDead(state)` | Retourne `vigueur.actuelle === 0` pour le badge « Mort ». |
-| `canCreateParchment(input)` | Vérifie les totaux 5/12 et les bornes pour activer « Valider ». |
-| `canAdjust(state, action)` | Indique si un stepper, un ajout ou une suppression doit être actif (bornes, plafonds, XP, notes). |
+| Sélecteur                   | Effet                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `vigueurMax(state)`         | Retourne `15 + vigueur.modificateur`.                                                             |
+| `isDead(state)`             | Retourne `vigueur.actuelle === 0` pour le badge « Mort ».                                         |
+| `canCreateParchment(input)` | Vérifie les totaux 5/12 et les bornes pour activer « Valider ».                                   |
+| `canAdjust(state, action)`  | Indique si un stepper, un ajout ou une suppression doit être actif (bornes, plafonds, XP, notes). |
 
 ### 7.3 Écrêtages explicitement autorisés
 
@@ -412,14 +405,14 @@ VitePWA({
     display: "standalone",
     orientation: "portrait",
     start_url: base,
-    scope: base
+    scope: base,
   },
   workbox: {
     globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest}"],
     navigateFallback: "index.html",
-    cleanupOutdatedCaches: true
-  }
-})
+    cleanupOutdatedCaches: true,
+  },
+});
 ```
 
 `base` est la même constante que celle passée à Vite, source unique pour le chemin GitHub Pages.
@@ -596,11 +589,11 @@ Le hook precommit est un **confort de développement** : il empêche qu'un commi
 
 ### 14.1 Outillage
 
-| Outil | Rôle |
-| --- | --- |
-| `husky` | Installe le hook à chaque `npm install` / `npm ci` via le script `prepare`. |
-| `lint-staged` | Limite le formatage et le lint aux fichiers réellement indexés. |
-| Vitest | Exécute les tests du domaine, du store et des composants. |
+| Outil             | Rôle                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `husky`           | Installe le hook à chaque `npm install` / `npm ci` via le script `prepare`.                                                                                                                |
+| `lint-staged`     | Limite le formatage et le lint aux fichiers réellement indexés.                                                                                                                            |
+| Vitest            | Exécute les tests du domaine, du store et des composants.                                                                                                                                  |
 | ESLint + Prettier | Respectivement lint et formatage, sans règles de style conflictuelles (`eslint-config-prettier`) ; plugins `eslint-plugin-svelte` et `prettier-plugin-svelte` pour les fichiers `.svelte`. |
 
 Configuration cible dans `package.json` :
@@ -778,34 +771,34 @@ Les tests unitaires du domaine et du store sont colocalisés avec leur module (`
 
 ## 17. Risques et compromis
 
-| Risque | Mitigation |
-| --- | --- |
-| `localStorage` purgé par le navigateur | Installation de la PWA, export JSON régulier, données non critiques. |
-| Quota de stockage dépassé | Écriture avant commit, message français, état inchangé. |
-| Perte de données multi-onglets | Usage mono-onglet assumé, dernière écriture gagnante. |
-| Mise à jour PWA pendant une saisie | `registerType: "prompt"`, activation au prochain lancement, sans prompt ni rechargement en session. |
-| Import strict rejetant un fichier ancien | Version de schéma explicite ; migration future documentée. |
-| Suppression sans confirmation | Choix de la suppression en un geste ; export comme filet de sécurité. |
-| Contrôles personnalisés peu accessibles | Boutons natifs, libellés, focus, tests clavier et WebKit. |
-| Tirage non uniforme | `crypto.getRandomValues` avec rejection sampling, tests déterministes. |
-| iOS Safari et PWA | Tests WebKit, meta iOS, installation sur l'écran d'accueil. |
-| Hook precommit trop lent ou contourné | Tests limités au périmètre Vitest hors E2E, budget < 10 s, CI bloquante. |
+| Risque                                   | Mitigation                                                                                          |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `localStorage` purgé par le navigateur   | Installation de la PWA, export JSON régulier, données non critiques.                                |
+| Quota de stockage dépassé                | Écriture avant commit, message français, état inchangé.                                             |
+| Perte de données multi-onglets           | Usage mono-onglet assumé, dernière écriture gagnante.                                               |
+| Mise à jour PWA pendant une saisie       | `registerType: "prompt"`, activation au prochain lancement, sans prompt ni rechargement en session. |
+| Import strict rejetant un fichier ancien | Version de schéma explicite ; migration future documentée.                                          |
+| Suppression sans confirmation            | Choix de la suppression en un geste ; export comme filet de sécurité.                               |
+| Contrôles personnalisés peu accessibles  | Boutons natifs, libellés, focus, tests clavier et WebKit.                                           |
+| Tirage non uniforme                      | `crypto.getRandomValues` avec rejection sampling, tests déterministes.                              |
+| iOS Safari et PWA                        | Tests WebKit, meta iOS, installation sur l'écran d'accueil.                                         |
+| Hook precommit trop lent ou contourné    | Tests limités au périmètre Vitest hors E2E, budget < 10 s, CI bloquante.                            |
 
 ## 18. Décisions d'architecture
 
-| ID | Décision |
-| --- | --- |
-| ADR-001 | Svelte 5 + TypeScript + Vite pour une PWA légère et réactive. |
-| ADR-002 | Architecture `domain` / `store` / `ui`, domaine pur et commandes validées. |
-| ADR-003 | `localStorage` avec document JSON unique versionné ; mono-onglet. |
-| ADR-004 | Export/import avec enveloppe versionnée et validation stricte, remplacement complet. |
-| ADR-005 | Vigueur initiale fixe à 15, maximum = 15 + modificateurs, Vigueur actuelle séparée et seule déclencheuse de mort. |
-| ADR-006 | Bourse par boutons −10, −1, +1, +10 avec écrêtage 0..100. |
-| ADR-007 | Mort signalée par chip fermable non bloquante + badge persistant, sans modale. |
-| ADR-008 | Aucun brouillon ni état d'interface persisté ; les brouillons d'édition restent en mémoire de session. |
-| ADR-009 | Développement guidé par les tests (TDD), Vitest et Playwright. |
-| ADR-010 | PWA précachée, aucun appel de données au runtime ; seuls les assets statiques sont vérifiés et mis à jour au prochain lancement. |
-| ADR-011 | Hook precommit local (format, lint, tests hors E2E) ; la CI reste la référence (format, lint, typecheck, couverture, build, E2E). |
+| ID      | Décision                                                                                                                                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADR-001 | Svelte 5 + TypeScript + Vite pour une PWA légère et réactive.                                                                                      |
+| ADR-002 | Architecture `domain` / `store` / `ui`, domaine pur et commandes validées.                                                                         |
+| ADR-003 | `localStorage` avec document JSON unique versionné ; mono-onglet.                                                                                  |
+| ADR-004 | Export/import avec enveloppe versionnée et validation stricte, remplacement complet.                                                               |
+| ADR-005 | Vigueur initiale fixe à 15, maximum = 15 + modificateurs, Vigueur actuelle séparée et seule déclencheuse de mort.                                  |
+| ADR-006 | Bourse par boutons −10, −1, +1, +10 avec écrêtage 0..100.                                                                                          |
+| ADR-007 | Mort signalée par chip fermable non bloquante + badge persistant, sans modale.                                                                     |
+| ADR-008 | Aucun brouillon ni état d'interface persisté ; les brouillons d'édition restent en mémoire de session.                                             |
+| ADR-009 | Développement guidé par les tests (TDD), Vitest et Playwright.                                                                                     |
+| ADR-010 | PWA précachée, aucun appel de données au runtime ; seuls les assets statiques sont vérifiés et mis à jour au prochain lancement.                   |
+| ADR-011 | Hook precommit local (format, lint, tests hors E2E) ; la CI reste la référence (format, lint, typecheck, couverture, build, E2E).                  |
 | ADR-012 | Validation séparée : données (`validateParchmentData`), document stocké (`validateStoredDocument`), enveloppe d'export (`validateExportEnvelope`). |
-| ADR-013 | Import disponible depuis l'écran 0 comme depuis l'écran principal ; l'export reste réservé à un parchemin existant. |
-| ADR-014 | Commandes pures recevant leurs identifiants et l'horloge ; sélecteurs purs exposés à l'UI pour les bornes et les désactivations. |
+| ADR-013 | Import disponible depuis l'écran 0 comme depuis l'écran principal ; l'export reste réservé à un parchemin existant.                                |
+| ADR-014 | Commandes pures recevant leurs identifiants et l'horloge ; sélecteurs purs exposés à l'UI pour les bornes et les désactivations.                   |

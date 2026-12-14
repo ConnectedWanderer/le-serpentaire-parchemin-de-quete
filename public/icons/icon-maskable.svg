@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Parchemin de quête du Serpentaire">
+  <rect width="512" height="512" fill="#e7d3ac" />
+  <rect x="56" y="56" width="400" height="400" rx="64" fill="#f3e7ce" stroke="#a98a54" stroke-width="8" />
+  <g fill="none" stroke="#a98a54" stroke-width="4" opacity="0.55">
+    <path d="M112 104h288M112 408h288" stroke-linecap="round" />
+  </g>
+  <path
+    d="M262 146c-44 0-74 30-74 64 0 32 23 51 51 58 30 8 49 19 49 40 0 22-21 38-50 38-19 0-36-7-48-19"
+    fill="none"
+    stroke="#4c2a12"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+  <circle cx="268" cy="146" r="14" fill="#4c2a12" />
+  <circle cx="264" cy="142" r="4" fill="#f3e7ce" />
+  <path d="M316 122l7 20 21 3-15 14 4 21-17-11-17 11 4-21-15-14 21-3z" fill="#6b3f1d" />
+</svg>
