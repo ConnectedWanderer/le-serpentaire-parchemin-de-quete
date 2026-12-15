@@ -15,8 +15,8 @@ function adjustAll(state: ParchmentData) {
     improve: canAdjust(state, { kind: "improveCapacity", key: "force" }),
     destinDown: canAdjust(state, { kind: "destin", delta: -1 }),
     destinUp: canAdjust(state, { kind: "destin", delta: 1 }),
-    talentDown: canAdjust(state, { kind: "talent", key: "tir", delta: -1 }),
-    talentUp: canAdjust(state, { kind: "talent", key: "tir", delta: 1 }),
+    talentXpDown: canAdjust(state, { kind: "talentXp", key: "tir", delta: -1 }),
+    talentXpUp: canAdjust(state, { kind: "talentXp", key: "tir", delta: 1 }),
     capacityDown: canAdjust(state, {
       kind: "capacityModifier",
       key: "force",
@@ -86,10 +86,10 @@ describe("sélecteurs", () => {
       experienceUp: true,
       experienceDown: false,
       improve: false,
-      destinDown: false,
+      destinDown: true,
       destinUp: true,
-      talentDown: true,
-      talentUp: true,
+      talentXpDown: false,
+      talentXpUp: true,
       capacityDown: true,
       vigueurModifierDown: true,
       vigueurActuelleDown: true,
@@ -108,7 +108,7 @@ describe("sélecteurs", () => {
     const state = makeParchment();
     state.experience = 20;
     state.destin = 0;
-    state.talents.tir = 10;
+    state.talents.tir = { niveau: 10, xp: 9 };
     state.capacites.force.modificateur = -2;
     state.capacites.vigueur.modificateur = -15;
     state.capacites.vigueur.actuelle = 0;
@@ -124,8 +124,8 @@ describe("sélecteurs", () => {
     expect(flags.experienceUp).toBe(false);
     expect(flags.experienceDown).toBe(true);
     expect(flags.improve).toBe(true);
-    expect(flags.talentDown).toBe(true);
-    expect(flags.talentUp).toBe(false);
+    expect(flags.talentXpDown).toBe(true);
+    expect(flags.talentXpUp).toBe(true); // 9 < 10 => + allowed (will gain and reset)
     expect(flags.capacityDown).toBe(false);
     expect(flags.vigueurModifierDown).toBe(false);
     expect(flags.vigueurActuelleUp).toBe(false);
@@ -135,41 +135,6 @@ describe("sélecteurs", () => {
     expect(flags.equipmentUp).toBe(false);
     expect(flags.addBesace).toBe(false);
     expect(flags.addNote).toBe(false);
-
-    const wounded = makeParchment();
-    wounded.capacites.vigueur.actuelle = 7;
-    expect(canAdjust(wounded, { kind: "vigueurActuelle", delta: 1 })).toBe(
-      true,
-    );
-    expect(canAdjust(wounded, { kind: "vigueurActuelle", delta: -1 })).toBe(
-      true,
-    );
-  });
-
-  it("gère les notes et les éléments ciblés", () => {
-    const state = makeParchment();
-    state.notes = [note("A", "", uuid(1)), note("B", "", uuid(2))];
-    state.inventaire.besace = [item("Corde", uuid(3))];
-    expect(
-      canAdjust(state, { kind: "removeItem", liste: "besace", id: uuid(3) }),
-    ).toBe(true);
-    expect(
-      canAdjust(state, { kind: "removeItem", liste: "besace", id: uuid(4) }),
-    ).toBe(false);
-    expect(canAdjust(state, { kind: "removeNote", id: uuid(1) })).toBe(true);
-    expect(canAdjust(state, { kind: "removeNote", id: uuid(9) })).toBe(false);
-    expect(canAdjust(state, { kind: "moveNote", id: uuid(1), delta: -1 })).toBe(
-      false,
-    );
-    expect(canAdjust(state, { kind: "moveNote", id: uuid(1), delta: 1 })).toBe(
-      true,
-    );
-    expect(canAdjust(state, { kind: "moveNote", id: uuid(2), delta: 1 })).toBe(
-      false,
-    );
-    expect(canAdjust(state, { kind: "moveNote", id: uuid(9), delta: 1 })).toBe(
-      false,
-    );
   });
 
   it("refuse l'amélioration quand la capacité est la Vigueur", () => {

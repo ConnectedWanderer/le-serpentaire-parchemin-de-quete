@@ -6,7 +6,7 @@ import {
   CAPACITY_KEYS,
   NOTES_MAX,
   POIGNARDS_MAX,
-  TALENT_MAX,
+  TALENT_XP_MAX,
   VIGUEUR_INITIALE,
   XP_MAX,
 } from "./constants";
@@ -37,9 +37,9 @@ export function canAdjust(state: ParchmentData, action: AdjustAction): boolean {
       return state.experience >= XP_MAX && isCapacityKey(action.key);
     case "destin":
       return action.delta > 0 || state.destin > 0;
-    case "talent": {
+    case "talentXp": {
       const value = state.talents[action.key];
-      return action.delta > 0 ? value < TALENT_MAX : value > 0;
+      return action.delta > 0 ? value.xp < TALENT_XP_MAX : value.xp > 0;
     }
     case "capacityModifier": {
       const capacite = state.capacites[action.key];

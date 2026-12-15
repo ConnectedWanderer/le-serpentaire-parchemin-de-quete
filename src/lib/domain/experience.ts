@@ -11,13 +11,13 @@ export function adjustExperience(
   if (experience < 0) {
     return fail(
       ERROR_CODES.experienceBound,
-      "Les points d'expérience ne peuvent pas descendre sous 0.",
+      "Les points d'expérience de capacité ne peuvent pas descendre sous 0.",
     );
   }
   if (experience > XP_MAX) {
     return fail(
       ERROR_CODES.experienceBound,
-      "Les points d'expérience ne peuvent pas dépasser 20.",
+      "Les points d'expérience de capacité ne peuvent pas dépasser 20.",
     );
   }
   return validateParchmentData({ ...state, experience });
@@ -36,7 +36,7 @@ export function improveCapacity(
   if (state.experience < XP_COUT_AMELIORATION) {
     return fail(
       ERROR_CODES.experienceInsuffisante,
-      "Il faut 20 points d'expérience pour améliorer une compétence.",
+      "Il faut 20 points d'expérience de capacité pour améliorer une compétence.",
     );
   }
   const capacite = state.capacites[key];

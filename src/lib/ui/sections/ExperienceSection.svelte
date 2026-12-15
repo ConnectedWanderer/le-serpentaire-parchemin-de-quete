@@ -29,7 +29,7 @@
 <div class="section-content">
   <div class="inline-field">
     <NumberStepper
-      label="les points d'expérience"
+      label="les points d'expérience de capacité"
       value={parchment.experience}
       suffix=" XP"
       decrementDisabled={!canAdjust(parchment, {
@@ -54,7 +54,8 @@
     {/if}
   </div>
   <p class="field-hint">
-    {parchment.experience} / 20 points d'expérience. À 20, une amélioration est possible.
+    {parchment.experience} / 20 points d'expérience de capacité. À 20, une amélioration
+    est possible.
   </p>
 
   <CapacityChoice

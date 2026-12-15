@@ -1,12 +1,18 @@
 import {
+  DESTIN_INITIAL,
   TALENT_KEYS,
-  TALENT_MAX,
   TOTAL_CAPACITES_CREATION,
   TOTAL_TALENTS_CREATION,
   VIGUEUR_INITIALE,
 } from "./constants";
 import { ERROR_CODES, fail, ok } from "./result";
-import type { CreationInput, ParchmentData, Result, TalentKey } from "./types";
+import type {
+  CreationInput,
+  ParchmentData,
+  Result,
+  TalentKey,
+  TalentState,
+} from "./types";
 import { validateParchmentData } from "./validation";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -67,12 +73,9 @@ export function validateCreationInput(input: unknown): Result<CreationInput> {
       if (
         typeof value !== "number" ||
         !Number.isSafeInteger(value) ||
-        value < 0 ||
-        value > TALENT_MAX
+        value < 0
       ) {
-        details.push(
-          `Le talent ${key} doit être un entier entre 0 et ${TALENT_MAX}.`,
-        );
+        details.push(`Le talent ${key} doit être un entier positif ou nul.`);
       } else {
         totalTalents += value;
       }
@@ -111,6 +114,10 @@ export function createParchment(input: unknown): Result<ParchmentData> {
     return validated;
   }
   const { habilete, force, discretion, talents } = validated.value;
+  const talentStates = {} as Record<TalentKey, TalentState>;
+  for (const key of TALENT_KEYS) {
+    talentStates[key] = { niveau: talents[key], xp: 0 };
+  }
   const data: ParchmentData = {
     capacites: {
       habilete: { initial: habilete, modificateur: 0 },
@@ -119,8 +126,8 @@ export function createParchment(input: unknown): Result<ParchmentData> {
       vigueur: { modificateur: 0, actuelle: VIGUEUR_INITIALE },
     },
     experience: 0,
-    destin: 0,
-    talents: { ...talents },
+    destin: DESTIN_INITIAL,
+    talents: talentStates,
     equipement: { bourse: 0, poignards: 0, carreaux: 0 },
     inventaire: { besace: [], poches: [] },
     alchimie: { herbes: [], fioles: [] },

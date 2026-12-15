@@ -21,6 +21,11 @@ export interface Vigueur {
   actuelle: number;
 }
 
+export interface TalentState {
+  niveau: number;
+  xp: number;
+}
+
 export interface Item {
   id: string;
   nom: string;
@@ -41,7 +46,7 @@ export interface ParchmentData {
   };
   experience: number;
   destin: number;
-  talents: Record<TalentKey, number>;
+  talents: Record<TalentKey, TalentState>;
   equipement: {
     bourse: number;
     poignards: number;
@@ -66,13 +71,13 @@ export interface CreationInput {
 }
 
 export interface StoredDocument {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   data: ParchmentData;
 }
 
 export interface ExportEnvelope {
   app: "serpentaire-parchemin";
-  schemaVersion: 1;
+  schemaVersion: 2;
   exportedAt: string;
   data: ParchmentData;
 }
@@ -91,7 +96,7 @@ export type AdjustAction =
   | { kind: "experience"; delta: 1 | -1 }
   | { kind: "improveCapacity"; key: CapacityKey }
   | { kind: "destin"; delta: 1 | -1 }
-  | { kind: "talent"; key: TalentKey; delta: 1 | -1 }
+  | { kind: "talentXp"; key: TalentKey; delta: 1 | -1 }
   | { kind: "capacityModifier"; key: CapacityKey; delta: 1 | -1 }
   | { kind: "vigueurModifier"; delta: 1 | -1 }
   | { kind: "vigueurActuelle"; delta: 1 | -1 }

@@ -1,26 +1,40 @@
-import { TALENT_MAX } from "./constants";
+import { TALENT_XP_MAX } from "./constants";
 import { ERROR_CODES, fail } from "./result";
-import type { ParchmentData, Result, TalentKey } from "./types";
+import type { ParchmentData, Result, TalentKey, TalentState } from "./types";
 import { validateParchmentData } from "./validation";
 
-export function adjustTalent(
+export function adjustTalentXp(
   state: ParchmentData,
   key: TalentKey,
-  delta: number,
+  delta: 1 | -1,
 ): Result<ParchmentData> {
-  const value = state.talents[key] + delta;
-  if (value < 0) {
-    return fail(
-      ERROR_CODES.talentBound,
-      "Un talent ne peut pas descendre sous 0.",
-    );
+  const current = state.talents[key];
+  if (delta < 0) {
+    if (current.xp <= 0) {
+      return fail(
+        ERROR_CODES.talentBound,
+        "Les points d'expérience de talent ne peuvent pas descendre sous 0.",
+      );
+    }
+    const next: TalentState = { niveau: current.niveau, xp: current.xp - 1 };
+    return validateParchmentData({
+      ...state,
+      talents: { ...state.talents, [key]: next },
+    });
   }
-  if (value > TALENT_MAX) {
-    return fail(ERROR_CODES.talentBound, "Un talent ne peut pas dépasser 10.");
+
+  if (current.xp >= TALENT_XP_MAX - 1) {
+    // At 9 (or more, defensive): reaching threshold grants +1 level and resets to 0.
+    const next: TalentState = { niveau: current.niveau + 1, xp: 0 };
+    return validateParchmentData({
+      ...state,
+      talents: { ...state.talents, [key]: next },
+    });
   }
-  const next: ParchmentData = {
+
+  const next: TalentState = { niveau: current.niveau, xp: current.xp + 1 };
+  return validateParchmentData({
     ...state,
-    talents: { ...state.talents, [key]: value },
-  };
-  return validateParchmentData(next);
+    talents: { ...state.talents, [key]: next },
+  });
 }

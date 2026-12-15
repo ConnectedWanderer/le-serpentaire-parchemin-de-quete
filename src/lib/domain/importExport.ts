@@ -1,4 +1,4 @@
-import { IMPORT_MAX_BYTES } from "./constants";
+import { CURRENT_SCHEMA_VERSION, IMPORT_MAX_BYTES } from "./constants";
 import { ERROR_CODES, fail, ok } from "./result";
 import type { ExportEnvelope, ParchmentData, Result } from "./types";
 import { validateExportEnvelope } from "./validation";
@@ -29,7 +29,7 @@ export function exportParchment(
 ): ExportEnvelope {
   return {
     app: "serpentaire-parchemin",
-    schemaVersion: 1,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     exportedAt: clock().toISOString(),
     data: state,
   };

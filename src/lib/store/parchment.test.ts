@@ -117,7 +117,7 @@ describe("chargement du store", () => {
 
   it("affiche l'écran d'erreur pour un document invalide", () => {
     const { store } = setup({
-      raw: JSON.stringify({ schemaVersion: 2, data: makeParchment() }),
+      raw: JSON.stringify({ schemaVersion: 99, data: makeParchment() }),
     });
     expect(store.screen).toBe("error");
     expect(store.loadError?.message).toMatch(/invalide|schéma/);
@@ -140,7 +140,7 @@ describe("création et écriture avant commit", () => {
     expect(store.screen).toBe("parchment");
     expect(storage.writes).toHaveLength(1);
     const stored = JSON.parse(storage.content ?? "{}");
-    expect(stored.schemaVersion).toBe(1);
+    expect(stored.schemaVersion).toBe(2);
     expect(stored.data.capacites.habilete.initial).toBe(2);
   });
 
@@ -200,7 +200,9 @@ describe("commandes persistées", () => {
   });
 
   it("conserve l'état et affiche l'erreur métier", () => {
-    const { store } = loadedStore(makeParchment());
+    const state = makeParchment();
+    state.destin = 0;
+    const { store } = loadedStore(state);
     const result = store.adjustDestin(-1);
     expect(result.ok).toBe(false);
     expect(store.parchment?.destin).toBe(0);

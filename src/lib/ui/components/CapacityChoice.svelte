@@ -48,8 +48,8 @@
   >
     <h2 id={`${id}-title`}>Améliorer une compétence</h2>
     <p id={`${id}-message`}>
-      Choisissez la capacité à augmenter. Les 20 points d'expérience seront
-      consommés.
+      Choisissez la capacité à augmenter. Les 20 points d'expérience de capacité
+      seront consommés.
     </p>
     <fieldset class="choice-list">
       <legend class="sr-only">Capacité à améliorer</legend>

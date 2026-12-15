@@ -8,7 +8,7 @@ import {
   adjustDestin as adjustDestinCommand,
   adjustEquipment as adjustEquipmentCommand,
   adjustExperience as adjustExperienceCommand,
-  adjustTalent as adjustTalentCommand,
+  adjustTalentXp as adjustTalentXpCommand,
   adjustVigueurActuelle as adjustVigueurActuelleCommand,
   adjustVigueurModifier as adjustVigueurModifierCommand,
   createParchment,
@@ -106,7 +106,7 @@ export function createParchmentStore(deps: ParchmentStoreDeps) {
   loadInitialDocument();
 
   function serialize(data: ParchmentData): string {
-    const document: StoredDocument = { schemaVersion: 1, data };
+    const document: StoredDocument = { schemaVersion: 2, data };
     return JSON.stringify(document);
   }
 
@@ -209,8 +209,8 @@ export function createParchmentStore(deps: ParchmentStoreDeps) {
     adjustDestin(delta: 1 | -1): Result<void> {
       return run((state) => adjustDestinCommand(state, delta));
     },
-    adjustTalent(key: TalentKey, delta: 1 | -1): Result<void> {
-      return run((state) => adjustTalentCommand(state, key, delta));
+    adjustTalentXp(key: TalentKey, delta: 1 | -1): Result<void> {
+      return run((state) => adjustTalentXpCommand(state, key, delta));
     },
     adjustCapacityModifier(key: CapacityKey, delta: 1 | -1): Result<void> {
       return run((state) => adjustCapacityModifierCommand(state, key, delta));

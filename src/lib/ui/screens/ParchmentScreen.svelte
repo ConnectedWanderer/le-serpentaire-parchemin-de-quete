@@ -35,7 +35,7 @@
 
   function totalTalents(state: ParchmentData): number {
     return Object.values(state.talents).reduce(
-      (total, value) => total + value,
+      (total, value) => total + value.niveau,
       0,
     );
   }
@@ -66,7 +66,7 @@
       </CollapsibleSection>
 
       <CollapsibleSection
-        title="Points d'expérience"
+        title="Points d'expérience de capacité"
         summary={`${parchment.experience} / 20 XP`}
         expanded={store.ui.isSectionExpanded("experience")}
         ontoggle={() => store.ui.toggleSection("experience")}

@@ -15,6 +15,7 @@ describe("points de destin", () => {
 
   it("refuse de descendre sous 0", () => {
     const state = makeParchment();
+    state.destin = 0;
     const result = adjustDestin(state, -1);
     expect(result.ok).toBe(false);
     if (!result.ok) {

@@ -155,7 +155,7 @@
           </span>
         </div>
         <p class="field-hint">
-          Répartissez exactement 12 points, avec 10 maximum par talent.
+          Répartissez exactement 12 points entre les talents.
         </p>
         {#each TALENT_KEYS as key (key)}
           <div class="field-row">
@@ -164,7 +164,7 @@
               label={`le talent ${TALENT_LABELS[key]}`}
               value={talents[key]}
               decrementDisabled={talents[key] === 0}
-              incrementDisabled={totalTalents >= 12 || talents[key] >= 10}
+              incrementDisabled={totalTalents >= 12}
               onDecrement={() => decrementTalent(key)}
               onIncrement={() => incrementTalent(key)}
             />

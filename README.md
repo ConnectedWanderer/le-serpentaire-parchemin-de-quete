@@ -13,6 +13,7 @@ sur smartphone, sans écrire dans le livre.
 
 - [Spécifications fonctionnelles](docs/specifications-fonctionnelles.md)
 - [Architecture technique](docs/architecture-technique.md)
+- [Demandes d'évolution](docs/demandes/README.md) (workflow dans [AGENTS.md](AGENTS.md))
 
 ## Développement
 

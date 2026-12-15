@@ -11,7 +11,7 @@ import {
   NOTE_TITRE_MAX,
   POIGNARDS_MAX,
   TALENT_KEYS,
-  TALENT_MAX,
+  TALENT_XP_MAX,
   VIGUEUR_INITIALE,
   XP_MAX,
 } from "./constants";
@@ -293,16 +293,28 @@ function validateDataInternal(
     details.push("talents : structure invalide.");
     return null;
   }
-  const talents = {} as Record<TalentKey, number>;
+  const talents = {} as Record<TalentKey, { niveau: number; xp: number }>;
   for (const key of TALENT_KEYS) {
     const value = raw.talents[key];
-    if (!isSafeInteger(value) || value < 0 || value > TALENT_MAX) {
+    if (!isRecord(value) || !hasExactKeys(value, ["niveau", "xp"])) {
+      details.push(`talents.${key} : structure invalide.`);
+      return null;
+    }
+    if (!isSafeInteger(value.niveau) || value.niveau < 0) {
+      details.push(`talents.${key}.niveau doit être un entier positif ou nul.`);
+      return null;
+    }
+    if (
+      !isSafeInteger(value.xp) ||
+      value.xp < 0 ||
+      value.xp > TALENT_XP_MAX - 1
+    ) {
       details.push(
-        `talents.${key} doit être un entier entre 0 et ${TALENT_MAX}.`,
+        `talents.${key}.xp doit être un entier entre 0 et ${TALENT_XP_MAX - 1}.`,
       );
       return null;
     }
-    talents[key] = value;
+    talents[key] = { niveau: value.niveau, xp: value.xp };
   }
 
   if (
@@ -421,18 +433,41 @@ export function validateParchmentData(input: unknown): Result<ParchmentData> {
   return ok(data);
 }
 
+function migrateV1DataToV2(raw: unknown): unknown {
+  if (!isRecord(raw)) {
+    return raw;
+  }
+  if (!isRecord(raw.talents)) {
+    return raw;
+  }
+  const talents: UnknownRecord = {};
+  for (const key of TALENT_KEYS) {
+    const value = raw.talents[key];
+    if (typeof value === "number") {
+      talents[key] = { niveau: value, xp: 0 };
+    } else {
+      talents[key] = value;
+    }
+  }
+  return { ...raw, talents };
+}
+
 export function validateStoredDocument(input: unknown): Result<StoredDocument> {
-  if (
-    !isRecord(input) ||
-    !hasExactKeys(input, ["schemaVersion", "data"]) ||
-    input.schemaVersion !== 1
-  ) {
+  if (!isRecord(input) || !hasExactKeys(input, ["schemaVersion", "data"])) {
     return fail(
       ERROR_CODES.invalidStoredDocument,
       "Le document enregistré est invalide ou utilise une version de schéma inconnue.",
     );
   }
-  const data = validateParchmentData(input.data);
+  if (input.schemaVersion !== 1 && input.schemaVersion !== 2) {
+    return fail(
+      ERROR_CODES.invalidStoredDocument,
+      "Le document enregistré est invalide ou utilise une version de schéma inconnue.",
+    );
+  }
+  const rawData =
+    input.schemaVersion === 1 ? migrateV1DataToV2(input.data) : input.data;
+  const data = validateParchmentData(rawData);
   if (!data.ok) {
     return fail(
       ERROR_CODES.invalidStoredDocument,
@@ -440,7 +475,7 @@ export function validateStoredDocument(input: unknown): Result<StoredDocument> {
       data.error.details,
     );
   }
-  return ok({ schemaVersion: 1, data: data.value });
+  return ok({ schemaVersion: 2, data: data.value });
 }
 
 export function validateExportEnvelope(input: unknown): Result<ExportEnvelope> {
@@ -459,7 +494,7 @@ export function validateExportEnvelope(input: unknown): Result<ExportEnvelope> {
       "Ce fichier n'est pas un export du parchemin du Serpentaire.",
     );
   }
-  if (input.schemaVersion !== 1) {
+  if (input.schemaVersion !== 1 && input.schemaVersion !== 2) {
     return fail(
       ERROR_CODES.invalidExportEnvelope,
       "La version de schéma du fichier n'est pas prise en charge.",
@@ -484,7 +519,9 @@ export function validateExportEnvelope(input: unknown): Result<ExportEnvelope> {
       "La date d'export du fichier est invalide.",
     );
   }
-  const data = validateParchmentData(input.data);
+  const rawData =
+    input.schemaVersion === 1 ? migrateV1DataToV2(input.data) : input.data;
+  const data = validateParchmentData(rawData);
   if (!data.ok) {
     return fail(
       ERROR_CODES.invalidExportEnvelope,
@@ -494,7 +531,7 @@ export function validateExportEnvelope(input: unknown): Result<ExportEnvelope> {
   }
   return ok({
     app: "serpentaire-parchemin",
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: input.exportedAt,
     data: data.value,
   });

@@ -4,6 +4,8 @@ import type {
   Item,
   Note,
   ParchmentData,
+  TalentKey,
+  TalentState,
 } from "../../src/lib/domain/types";
 
 export const validCreationInput: CreationInput = {
@@ -26,6 +28,23 @@ export function makeParchment(): ParchmentData {
     throw new Error("Fixture de parchemin invalide.");
   }
   return structuredClone(result.value);
+}
+
+export function talentState(niveau: number, xp = 0): TalentState {
+  return { niveau, xp };
+}
+
+export function talentsRecord(
+  values: Partial<Record<TalentKey, TalentState>>,
+): Record<TalentKey, TalentState> {
+  return {
+    savoir: values.savoir ?? { niveau: 0, xp: 0 },
+    equitation: values.equitation ?? { niveau: 0, xp: 0 },
+    tir: values.tir ?? { niveau: 0, xp: 0 },
+    crochetage: values.crochetage ?? { niveau: 0, xp: 0 },
+    melee: values.melee ?? { niveau: 0, xp: 0 },
+    manipulation: values.manipulation ?? { niveau: 0, xp: 0 },
+  };
 }
 
 export function uuid(n: number): string {

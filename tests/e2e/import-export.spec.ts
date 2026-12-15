@@ -28,7 +28,7 @@ test("export puis import depuis l'écran 0 restitue le parchemin", async ({
     data: { equipement: { bourse: number } };
   };
   expect(envelope.app).toBe("serpentaire-parchemin");
-  expect(envelope.schemaVersion).toBe(1);
+  expect(envelope.schemaVersion).toBe(2);
   expect(envelope.data.equipement.bourse).toBe(42);
 
   await page

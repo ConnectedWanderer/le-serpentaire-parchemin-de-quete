@@ -18,7 +18,7 @@ describe("export et import", () => {
   it("produit une enveloppe versionnée avec la date fournie", () => {
     const exported = envelope();
     expect(exported.app).toBe("serpentaire-parchemin");
-    expect(exported.schemaVersion).toBe(1);
+    expect(exported.schemaVersion).toBe(2);
     expect(exported.exportedAt).toBe("2026-12-13T10:30:00.000Z");
     expect(exported.data.capacites.vigueur.actuelle).toBe(VIGUEUR_INITIALE);
   });
@@ -71,11 +71,36 @@ describe("export et import", () => {
       importParchment(JSON.stringify({ ...envelope(), app: "autre" })).ok,
     ).toBe(false);
     expect(
-      importParchment(JSON.stringify({ ...envelope(), schemaVersion: 2 })).ok,
+      importParchment(JSON.stringify({ ...envelope(), schemaVersion: 99 })).ok,
     ).toBe(false);
     expect(importParchment(JSON.stringify({})).ok).toBe(false);
   });
 
+  it("importe un export v1 en migrant les talents vers le schéma v2", () => {
+    const state = makeParchment();
+    const v1 = {
+      app: "serpentaire-parchemin",
+      schemaVersion: 1,
+      exportedAt: "2026-12-13T10:30:00.000Z",
+      data: {
+        ...state,
+        talents: {
+          savoir: 2,
+          equitation: 2,
+          tir: 2,
+          crochetage: 2,
+          melee: 2,
+          manipulation: 2,
+        },
+      },
+    };
+    const imported = importParchment(JSON.stringify(v1));
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.value.talents.savoir).toEqual({ niveau: 2, xp: 0 });
+      expect(imported.value.destin).toBe(state.destin);
+    }
+  });
   it("refuse une entrée qui n'est pas une chaîne", () => {
     expect(importParchment(null as never).ok).toBe(false);
   });

@@ -93,12 +93,15 @@ describe("validation des données du parchemin", () => {
   });
 
   it("refuse les talents hors bornes ou incomplets", () => {
-    const tooHigh = clone();
-    tooHigh.talents.tir = 11;
-    expectInvalid(tooHigh);
-    const negative = clone();
-    negative.talents.tir = -1;
-    expectInvalid(negative);
+    const negativeLevel = clone();
+    negativeLevel.talents.tir = { niveau: -1, xp: 0 };
+    expectInvalid(negativeLevel);
+    const negativeXp = clone();
+    negativeXp.talents.tir = { niveau: 1, xp: -1 };
+    expectInvalid(negativeXp);
+    const xpTooHigh = clone();
+    xpTooHigh.talents.tir = { niveau: 1, xp: 10 };
+    expectInvalid(xpTooHigh);
     const incomplete = clone() as unknown as Record<string, unknown>;
     incomplete.talents = { savoir: 1 };
     expectInvalid(incomplete);
@@ -223,22 +226,45 @@ describe("validation des données du parchemin", () => {
 });
 
 describe("validation du document stocké", () => {
-  it("accepte la version 1", () => {
+  it("accepte la version 2", () => {
     const result = validateStoredDocument({
-      schemaVersion: 1,
+      schemaVersion: 2,
       data: makeParchment(),
     });
     expect(result.ok).toBe(true);
   });
 
+  it("migre un document v1 valide vers v2", () => {
+    const v1Data = {
+      ...makeParchment(),
+      talents: {
+        savoir: 2,
+        equitation: 2,
+        tir: 2,
+        crochetage: 2,
+        melee: 2,
+        manipulation: 2,
+      },
+    };
+    const result = validateStoredDocument({
+      schemaVersion: 1,
+      data: v1Data as unknown,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.schemaVersion).toBe(2);
+      expect(result.value.data.talents.savoir).toEqual({ niveau: 2, xp: 0 });
+    }
+  });
+
   it("refuse une version inconnue ou une structure incorrecte", () => {
     expect(
-      validateStoredDocument({ schemaVersion: 2, data: makeParchment() }).ok,
+      validateStoredDocument({ schemaVersion: 3, data: makeParchment() }).ok,
     ).toBe(false);
-    expect(validateStoredDocument({ schemaVersion: 1 }).ok).toBe(false);
+    expect(validateStoredDocument({ schemaVersion: 2 }).ok).toBe(false);
     expect(
       validateStoredDocument({
-        schemaVersion: 1,
+        schemaVersion: 2,
         data: makeParchment(),
         extra: true,
       }).ok,
@@ -248,14 +274,14 @@ describe("validation du document stocké", () => {
   it("refuse des données invalides", () => {
     const data = clone();
     data.experience = -1;
-    expect(validateStoredDocument({ schemaVersion: 1, data }).ok).toBe(false);
+    expect(validateStoredDocument({ schemaVersion: 2, data }).ok).toBe(false);
   });
 });
 
 describe("validation de l'enveloppe d'export", () => {
   const validEnvelope = {
     app: "serpentaire-parchemin" as const,
-    schemaVersion: 1 as const,
+    schemaVersion: 2 as const,
     exportedAt: "2026-12-13T10:30:00.000Z",
     data: makeParchment(),
   };
@@ -271,9 +297,33 @@ describe("validation de l'enveloppe d'export", () => {
     );
   });
 
+  it("accepte une enveloppe v1 et la migre", () => {
+    const v1 = {
+      ...validEnvelope,
+      schemaVersion: 1 as const,
+      data: {
+        ...makeParchment(),
+        talents: {
+          savoir: 1,
+          equitation: 1,
+          tir: 1,
+          crochetage: 1,
+          melee: 1,
+          manipulation: 1,
+        },
+      },
+    };
+    const result = validateExportEnvelope(v1 as unknown);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.schemaVersion).toBe(2);
+      expect(result.value.data.talents.tir).toEqual({ niveau: 1, xp: 0 });
+    }
+  });
+
   it("refuse une version inconnue", () => {
     expect(
-      validateExportEnvelope({ ...validEnvelope, schemaVersion: 2 }).ok,
+      validateExportEnvelope({ ...validEnvelope, schemaVersion: 99 }).ok,
     ).toBe(false);
   });
 

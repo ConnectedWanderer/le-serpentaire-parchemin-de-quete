@@ -4,7 +4,7 @@ import {
   createParchment,
   validateCreationInput,
 } from "./creation";
-import { VIGUEUR_INITIALE } from "./constants";
+import { DESTIN_INITIAL, VIGUEUR_INITIALE } from "./constants";
 import type { CreationInput } from "./types";
 
 const valid: CreationInput = {
@@ -43,8 +43,15 @@ describe("création du parchemin", () => {
         vigueur: { modificateur: 0, actuelle: VIGUEUR_INITIALE },
       },
       experience: 0,
-      destin: 0,
-      talents: valid.talents,
+      destin: DESTIN_INITIAL,
+      talents: {
+        savoir: { niveau: 2, xp: 0 },
+        equitation: { niveau: 2, xp: 0 },
+        tir: { niveau: 2, xp: 0 },
+        crochetage: { niveau: 2, xp: 0 },
+        melee: { niveau: 2, xp: 0 },
+        manipulation: { niveau: 2, xp: 0 },
+      },
       equipement: { bourse: 0, poignards: 0, carreaux: 0 },
       inventaire: { besace: [], poches: [] },
       alchimie: { herbes: [], fioles: [] },
@@ -87,14 +94,22 @@ describe("création du parchemin", () => {
     ).toBe(false);
   });
 
-  it("refuse un talent supérieur à 10", () => {
+  it("accepte un talent supérieur à 10 à la création (pas de plafond de niveau)", () => {
     expect(
       canCreateParchment(
         withPatch({
-          talents: { ...valid.talents, savoir: 11, equitation: 1 },
+          talents: {
+            ...valid.talents,
+            savoir: 12,
+            equitation: 0,
+            tir: 0,
+            crochetage: 0,
+            melee: 0,
+            manipulation: 0,
+          },
         }),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("refuse une structure de talents incomplète ou inconnue", () => {

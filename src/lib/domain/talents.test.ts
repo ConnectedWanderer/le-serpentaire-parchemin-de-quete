@@ -1,23 +1,52 @@
 import { describe, expect, it } from "vitest";
 import { makeParchment } from "../../../tests/fixtures/domain";
-import { adjustTalent } from "./talents";
+import { adjustTalentXp } from "./talents";
 
-describe("talents", () => {
-  it("modifie un talent dans les bornes 0..10", () => {
+describe("talents (XP de talent)", () => {
+  it("incrémente l'XP de talent jusqu'à 9", () => {
     const state = makeParchment();
-    state.talents.tir = 9;
-    const up = adjustTalent(state, "tir", 1);
-    expect(up.ok).toBe(true);
-    if (up.ok) {
-      expect(up.value.talents.tir).toBe(10);
+    state.talents.tir = { niveau: 2, xp: 8 };
+    const result = adjustTalentXp(state, "tir", 1);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.talents.tir).toEqual({ niveau: 2, xp: 9 });
     }
-    expect(adjustTalent(up.ok ? up.value : state, "tir", 1).ok).toBe(false);
+  });
+
+  it("à 9 XP, le + donne +1 niveau et remet l'XP à 0", () => {
+    const state = makeParchment();
+    state.talents.tir = { niveau: 2, xp: 9 };
+    const result = adjustTalentXp(state, "tir", 1);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.talents.tir).toEqual({ niveau: 3, xp: 0 });
+    }
+  });
+
+  it("le niveau de talent n'a pas de plafond à 10", () => {
+    const state = makeParchment();
+    state.talents.tir = { niveau: 10, xp: 9 };
+    const result = adjustTalentXp(state, "tir", 1);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.talents.tir).toEqual({ niveau: 11, xp: 0 });
+    }
+  });
+
+  it("décrémente l'XP de talent", () => {
+    const state = makeParchment();
+    state.talents.savoir = { niveau: 1, xp: 3 };
+    const result = adjustTalentXp(state, "savoir", -1);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.talents.savoir).toEqual({ niveau: 1, xp: 2 });
+    }
   });
 
   it("refuse de descendre sous 0", () => {
     const state = makeParchment();
-    state.talents.savoir = 0;
-    const result = adjustTalent(state, "savoir", -1);
+    state.talents.savoir = { niveau: 1, xp: 0 };
+    const result = adjustTalentXp(state, "savoir", -1);
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.code).toBe("TALENT_BORNE");
